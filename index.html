@@ -1,0 +1,1830 @@
+```html
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gold & Crypto Trading Platform</title>
+    <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-main: #131722;
+            --bg-card: #1e222d;
+            --bg-input: #2a2e39;
+            --text-primary: #ffffff;
+            --text-secondary: #b2b5be;
+            --color-buy: #26a69a;
+            --color-sell: #ef5350;
+            --color-gold: #f0b90b;
+            --border-color: #2a2e39;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* App Shell Layout */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            background-color: var(--bg-main);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding-bottom: 70px;
+            border-left: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+        }
+
+        /* Header */
+        header {
+            background-color: var(--bg-card);
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--color-gold);
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .lang-switch {
+            background-color: var(--bg-input);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Bottom Navbar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-secondary);
+            font-size: 11px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: color 0.2s;
+            flex: 1;
+        }
+
+        .nav-item i {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        .nav-item.active {
+            color: var(--color-gold);
+        }
+
+        /* App Main Content Dynamic Tabs */
+        .tab-content {
+            display: none;
+            padding: 15px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Blurry Backdrop Filter */
+        .blur-bg {
+            filter: blur(8px);
+            pointer-events: none;
+            transition: filter 0.3s ease;
+        }
+
+        /* Tab 1: Home & News Components */
+        .carousel-container {
+            width: 100%;
+            overflow: hidden;
+            border-radius: 12px;
+            position: relative;
+            margin-bottom: 20px;
+            height: 160px;
+        }
+
+        .carousel-track {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+            height: 100%;
+        }
+
+        .carousel-slide {
+            min-width: 100%;
+            position: relative;
+            background: linear-gradient(135deg, #2c3e50, #000000);
+            display: flex;
+            align-items: flex-end;
+            padding: 20px;
+        }
+
+        .carousel-slide img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.4;
+        }
+
+        .carousel-text {
+            position: relative;
+            z-index: 2;
+            font-weight: 600;
+            font-size: 15px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .news-section h3 {
+            margin-bottom: 15px;
+            font-size: 16px;
+            color: var(--text-secondary);
+        }
+
+        .news-card {
+            background-color: var(--bg-card);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .news-thumb {
+            width: 44px;
+            height: 44px;
+            background-color: var(--bg-input);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-gold);
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .news-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .news-title {
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .news-time {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        /* Tab 2: Trading UI Elements */
+        #chart-container {
+            width: 100%;
+            height: 320px;
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .sticky-trade-bar {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        .trade-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: opacity 0.2s;
+        }
+
+        .trade-btn:active { opacity: 0.8; }
+        .btn-buy { background-color: var(--color-buy); }
+        .btn-sell { background-color: var(--color-sell); }
+
+        /* Tab 3: Market Watch Component */
+        .market-item {
+            background-color: var(--bg-card);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .market-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .crypto-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--bg-input);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-gold);
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .market-name h4 { font-size: 15px; font-weight: 600; }
+        .market-name span { font-size: 11px; color: var(--text-secondary); }
+        .market-right { text-align: right; }
+        .market-price { font-size: 15px; font-weight: 600; font-family: monospace; }
+        .market-change { font-size: 12px; margin-top: 2px; }
+        .text-up { color: var(--color-buy); }
+        .text-down { color: var(--color-sell); }
+
+        /* Tab 4: Wallet, Assets and Promotion Banner */
+        .wallet-card {
+            background: linear-gradient(135deg, var(--bg-card), #2a2e39);
+            padding: 20px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .wallet-uid {
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .wallet-balance-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+
+        .wallet-amount {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--color-gold);
+        }
+
+        .wallet-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-deposit { background-color: var(--color-gold); color: #000; }
+        .btn-withdraw { background-color: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border-color); }
+
+        .promo-banner {
+            background: linear-gradient(45deg, #1f1c2c, #928dab);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid rgba(240, 185, 11, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .promo-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(240,185,11,0.15) 0%, transparent 60%);
+        }
+
+        .promo-title {
+            color: var(--color-gold);
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .promo-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+        }
+
+        /* Modals & Dialog Popups Overlay Layout */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-box {
+            background-color: var(--bg-card);
+            border-radius: 14px;
+            width: 100%;
+            max-width: 380px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-control:focus { border-color: var(--color-gold); }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--color-gold);
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            color: black;
+            margin-top: 10px;
+        }
+
+        /* Success Register Modal Override styling */
+        .success-circle {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(38, 166, 154, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-buy);
+            font-size: 32px;
+            margin: 0 auto 15px;
+        }
+
+        .btn-ok-yellow {
+            background-color: var(--color-gold);
+            color: #000;
+            font-weight: bold;
+        }
+
+        /* Options Package Package Selector List Grid */
+        .pkg-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .pkg-item {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .pkg-item.selected {
+            border-color: var(--color-gold);
+            background-color: rgba(240, 185, 11, 0.1);
+        }
+
+        .pkg-time { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+        .pkg-cost { font-size: 11px; color: var(--text-secondary); }
+        .pkg-profit { font-size: 12px; color: var(--color-buy); font-weight: 500; }
+
+        /* Chat System Mock Views UI */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 350px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .msg-bubble {
+            max-width: 75%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .msg-user {
+            background-color: var(--color-gold);
+            color: black;
+            align-self: flex-end;
+            border-top-right-radius: 2px;
+        }
+
+        .msg-support {
+            background-color: var(--bg-input);
+            color: white;
+            align-self: flex-start;
+            border-top-left-radius: 2px;
+        }
+
+        .chat-input-bar {
+            display: flex;
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .file-attach-btn {
+            background-color: var(--bg-input);
+            color: var(--text-secondary);
+            width: 40px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* Admin Backend Layer Component Container Override */
+        .admin-dashboard {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #0b0e14;
+            z-index: 5000;
+            display: none;
+            flex-direction: column;
+            color: #e2e8f0;
+        }
+
+        .admin-header {
+            background-color: #141b24;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2d3748;
+        }
+
+        .admin-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .admin-card {
+            background-color: #1a2332;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #2d3748;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .admin-table th, .admin-table td {
+            border: 1px solid #2d3748;
+            padding: 8px;
+            text-align: left;
+        }
+
+        .admin-table th { background-color: #141b24; }
+
+        .btn-danger { background-color: var(--color-sell); color: white; }
+        .btn-success { background-color: var(--color-buy); color: white; }
+    </style>
+</head>
+<body>
+
+<div class="app-container" id="appShell">
+    <header>
+        <div class="logo" onclick="handleLogoClick()">
+            <i class="fa-solid fa-coins"></i> GT <span style="font-size:12px; font-weight:300; color:white;">Gold Trading</span>
+        </div>
+        <button class="lang-switch" onclick="toggleLangMenu()">
+            <i class="fa-solid fa-globe"></i> <span id="currentLangLabel">TH</span>
+        </button>
+    </header>
+
+    <div id="tab-home" class="tab-content active">
+        <div class="carousel-container">
+            <div class="carousel-track" id="carouselTrack">
+                <div class="carousel-slide">
+                    <div class="carousel-text" data-i18n="news1">ราคาทองคำพุ่งแตะระดับสูงสุดเป็นประวัติการณ์ ท่ามกลางวิกฤตเศรษฐกิจโลก</div>
+                </div>
+                <div class="carousel-slide">
+                    <div class="carousel-text" data-i18n="news2">ธนาคารกลางทั่วโลกแห่เข้าซื้อทองคำแท่งเพื่อกระจายความเสี่ยงเพิ่มขึ้นอย่างต่อเนื่อง</div>
+                </div>
+            </div>
+        </div>
+        <div class="news-section">
+            <h3 data-i18n="marketNews">คลังข่าวสารล่าสุด</h3>
+            <div class="news-card">
+                <div class="news-thumb"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                <div class="news-info">
+                    <div class="news-title" data-i18n="news3">บทวิเคราะห์แนวโน้มราคาทองคำวันนี้: โอกาสผ่านทะลุต้านสำคัญ</div>
+                    <div class="news-time">10 mins ago</div>
+                </div>
+            </div>
+            <div class="news-card">
+                <div class="news-thumb" style="color: var(--color-sell);"><i class="fa-solid fa-newspaper"></i></div>
+                <div class="news-info">
+                    <div class="news-title" data-i18n="news4">ดัชนีดอลลาร์อ่อนค่าลง ส่งผลบวกกระตุ้นตลาดซื้อขายทองคำในเอเชียพุ่งสูง</div>
+                    <div class="news-time">1 hour ago</div>
+                </div>
+            </div>
+            <div class="news-card">
+                <div class="news-thumb" style="color: #f3ba2f;"><i class="fa-brands fa-bitcoin"></i></div>
+                <div class="news-info">
+                    <div class="news-title" data-i18n="news5">Bitcoin Spot ETF ดึงดูดเม็ดเงินไหลเข้าสุทธิเพิ่มขึ้นทะลุเป้าหมายไตรมาสสอง</div>
+                    <div class="news-time">2 hours ago</div>
+                </div>
+            </div>
+            <div class="news-card">
+                <div class="news-thumb" style="color: #14F195;"><i class="fa-solid fa-bolt"></i></div>
+                <div class="news-info">
+                    <div class="news-title" data-i18n="news6">เครือข่าย Solana วอลลุ่มการซื้อขาย DEX พุ่งสูงทำสถิติใหม่ในช่วงสัปดาห์นี้</div>
+                    <div class="news-time">3 hours ago</div>
+                </div>
+            </div>
+            <div class="news-card">
+                <div class="news-thumb" style="color: #26a69a;"><i class="fa-solid fa-building-columns"></i></div>
+                <div class="news-info">
+                    <div class="news-title" data-i18n="news7">เฟดเล็งส่งสัญญาณปรับลดอัตราดอกเบี้ยนโยบาย นักวิเคราะห์ชี้ทองคำรับอานิสงส์เต็มๆ</div>
+                    <div class="news-time">5 hours ago</div>
+                </div>
+            </div>
+            <div class="news-card">
+                <div class="news-thumb" style="color: #ef5350;"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="news-info">
+                    <div class="news-title" data-i18n="news8">ตลาดคริปโตเผชิญแรงเทขายทำกำไรระยะสั้น คาดการณ์แนวรับสำคัญถัดไปอย่างใกล้ชิด</div>
+                    <div class="news-time">7 hours ago</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-trade" class="tab-content">
+        <div id="chart-container"></div>
+        <div class="sticky-trade-bar">
+            <button class="trade-btn btn-buy" onclick="openOrderModal('buy')">
+                <i class="fa-solid fa-arrow-trend-up"></i> <span data-i18n="buy">รับซื้อ</span>
+            </button>
+            <button class="trade-btn btn-sell" onclick="openOrderModal('sell')">
+                <i class="fa-solid fa-arrow-trend-down"></i> <span data-i18n="sell">ขายออก</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="tab-market" class="tab-content">
+        <div class="market-item">
+            <div class="market-left">
+                <div class="crypto-icon" style="color:#f0b90b;"><i class="fa-solid fa-gold"></i></div>
+                <div class="market-name">
+                    <h4>GOLD</h4><span>Gold Spot / USD</span>
+                </div>
+            </div>
+            <div class="market-right">
+                <div class="market-price" id="m-gold-price">$2,450.50</div>
+                <div class="market-change text-up" id="m-gold-change">+1.24%</div>
+            </div>
+        </div>
+        <div class="market-item">
+            <div class="market-left">
+                <div class="crypto-icon" style="color:#f3ba2f;">BTC</div>
+                <div class="market-name">
+                    <h4>Bitcoin</h4><span>BTC / USDT</span>
+                </div>
+            </div>
+            <div class="market-right">
+                <div class="market-price" id="m-btc-price">$67,240.00</div>
+                <div class="market-change text-up" id="m-btc-change">+2.45%</div>
+            </div>
+        </div>
+        <div class="market-item">
+            <div class="market-left">
+                <div class="crypto-icon" style="color:#a819ea;">ETH</div>
+                <div class="market-name">
+                    <h4>Ethereum</h4><span>ETH / USDT</span>
+                </div>
+            </div>
+            <div class="market-right">
+                <div class="market-price" id="m-eth-price">$3,480.15</div>
+                <div class="market-change text-down" id="m-eth-change">-0.82%</div>
+            </div>
+        </div>
+        <div class="market-item">
+            <div class="market-left">
+                <div class="crypto-icon" style="color:#f3ba2f;">BNB</div>
+                <div class="market-name">
+                    <h4>Binance Coin</h4><span>BNB / USDT</span>
+                </div>
+            </div>
+            <div class="market-right">
+                <div class="market-price" id="m-bnb-price">$582.40</div>
+                <div class="market-change text-up" id="m-bnb-change">+1.12%</div>
+            </div>
+        </div>
+        <div class="market-item">
+            <div class="market-left">
+                <div class="crypto-icon" style="color:#14F195;">SOL</div>
+                <div class="market-name">
+                    <h4>Solana</h4><span>SOL / USDT</span>
+                </div>
+            </div>
+            <div class="market-right">
+                <div class="market-price" id="m-sol-price">$145.85</div>
+                <div class="market-change text-up" id="m-sol-change">+5.62%</div>
+            </div>
+        </div>
+        <div class="market-item">
+            <div class="market-left">
+                <div class="crypto-icon" style="color:#438fec;">XRP</div>
+                <div class="market-name">
+                    <h4>Ripple</h4><span>XRP / USDT</span>
+                </div>
+            </div>
+            <div class="market-right">
+                <div class="market-price" id="m-xrp-price">$0.5850</div>
+                <div class="market-change text-down" id="m-xrp-change">-1.45%</div>
+            </div>
+        </div>
+        <div class="market-item">
+            <div class="market-left">
+                <div class="crypto-icon" style="color:#ba9f33;">DOGE</div>
+                <div class="market-name">
+                    <h4>Dogecoin</h4><span>DOGE / USDT</span>
+                </div>
+            </div>
+            <div class="market-right">
+                <div class="market-price" id="m-doge-price">$0.1420</div>
+                <div class="market-change text-up" id="m-doge-change">+8.21%</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-wallet" class="tab-content">
+        <div class="wallet-card">
+            <div class="wallet-uid">
+                <span>UID: <strong id="displayUID">------</strong></span>
+                <i class="fa-regular fa-copy" style="cursor:pointer;" onclick="copyUID()"></i>
+            </div>
+            <div class="wallet-balance-label">
+                <span data-i18n="balance">ยอดเงินคงเหลือ</span>
+                <i class="fa-regular fa-eye" id="toggleBalanceEye" style="cursor:pointer;" onclick="toggleBalanceVisibility()"></i>
+            </div>
+            <div class="wallet-amount" id="displayBalance">$0.00</div>
+            <div class="wallet-actions">
+                <button class="action-btn btn-deposit" onclick="openDepositModal()">
+                    <i class="fa-solid fa-wallet"></i> <span data-i18n="deposit">ฝากเงิน</span>
+                </button>
+                <button class="action-btn btn-withdraw" onclick="openWithdrawModal()">
+                    <i class="fa-solid fa-money-bill-transfer"></i> <span data-i18n="withdraw">ถอนเงิน</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="promo-banner">
+            <div class="promo-title"><i class="fa-solid fa-gift"></i> Promotion First Deposit Bonus</div>
+            <div class="promo-item"><span>ฝาก $300</span> <strong style="color:var(--color-gold);">รับโบนัสฟรี $100</strong></div>
+            <div class="promo-item"><span>ฝาก $600</span> <strong style="color:var(--color-gold);">รับโบนัสฟรี $200</strong></div>
+            <div class="promo-item" style="border-bottom:none"><span>ฝาก $1,200</span> <strong style="color:var(--color-gold);">รับโบนัสฟรี $600</strong></div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('home', this)">
+            <i class="fa-solid fa-house"></i><span data-i18n="navHome">หน้าหลัก</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('trade', this)">
+            <i class="fa-solid fa-chart-candlestick"></i><span data-i18n="navTrade">เทรด</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('market', this)">
+            <i class="fa-solid fa-chart-line"></i><span data-i18n="navMarket">ราคาสินทรัพย์</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('wallet', this)">
+            <i class="fa-solid fa-wallet"></i><span data-i18n="navWallet">กระเป๋าเงิน</span>
+        </div>
+    </nav>
+</div>
+
+<div class="modal-overlay" id="authModal">
+    <div class="modal-box">
+        <div class="modal-title" id="authModalTitle">เข้าสู่ระบบ / สมัครสมาชิก</div>
+        <div style="display:flex; gap:10px; margin-bottom:15px;">
+            <button class="action-btn btn-deposit" style="background-color:var(--bg-input); color:white;" id="tabBtnLogin" onclick="setAuthMode('login')">Login</button>
+            <button class="action-btn btn-deposit" style="background-color:var(--bg-input); color:white;" id="tabBtnRegister" onclick="setAuthMode('register')">Sign Up</button>
+        </div>
+        <div id="formFields"></div>
+        <button class="submit-btn" id="authSubmitBtn" onclick="handleAuthSubmit()">ยืนยัน</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="regSuccessModal" style="backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); background-color: rgba(0,0,0,0.85);">
+    <div class="modal-box" style="text-align: center;">
+        <div class="success-circle"><i class="fa-solid fa-check"></i></div>
+        <h2 style="font-size:22px; font-weight:700; margin-bottom:10px;" data-i18n="regSuccessTitle">ลงทะเบียนสำเร็จ!</h2>
+        <p id="regSuccessUIDText" style="font-size:14px; margin-bottom:20px; color:var(--text-secondary);"></p>
+        <button class="submit-btn btn-ok-yellow" onclick="closeRegSuccessModal()">OK</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="orderModal">
+    <div class="modal-box">
+        <div class="modal-close" onclick="closeModal('orderModal')">&times;</div>
+        <div class="modal-title" id="orderModalTitle">ส่งคำสั่งซื้อขาย</div>
+        <div class="pkg-grid" id="packageGrid"></div>
+        <div class="form-group">
+            <label data-i18n="customCapital">จำนวนทุนจำลอง ($)</label>
+            <input type="number" class="form-control" id="customAmountInput" value="100">
+        </div>
+        <button class="submit-btn btn-buy" id="confirmOrderBtn" onclick="executeTradeOrder()">ยืนยันการเทรด</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="countdownModal">
+    <div class="modal-box" style="text-align:center; padding:30px 20px;">
+        <div class="modal-title" data-i18n="tradingInProgress">ระบบกำลังประมวลผลคำสั่งซื้อขาย...</div>
+        <div id="countdownTimerTimer" style="font-size:48px; font-weight:700; color:var(--color-gold); margin:20px 0;">60</div>
+        <p style="font-size:12px; color:var(--text-secondary);" data-i18n="pleaseWait">กรุณาอย่าปิดหน้าจอนี้จนกว่าระบบจะสรุปผลสัมฤทธิ์สัญญาซื้อขายสำเร็จ</p>
+    </div>
+</div>
+
+<div class="modal-overlay" id="resultModal">
+    <div class="modal-box" style="text-align:center; padding:30px 20px;">
+        <div id="resultIcon" style="font-size:54px; margin-bottom:15px;">🏆</div>
+        <h2 id="resultTitle" style="font-size:24px; font-weight:700; margin-bottom:10px;">+ $115.00</h2>
+        <p id="resultDesc" style="font-size:14px; color:var(--text-secondary); margin-bottom:25px;">สัญญาซื้อขายทองคำเสร็จสิ้นสำเร็จเรียบร้อยแล้ว</p>
+        <button class="submit-btn" style="background-color:var(--color-gold);" onclick="closeModal('resultModal')">ตกลง</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="supportModal">
+    <div class="modal-box">
+        <div class="modal-close" onclick="closeModal('supportModal')">&times;</div>
+        <div class="modal-title" data-i18n="customerSupport">ฝ่ายบริการลูกค้าออนไลน์</div>
+        <div class="chat-container">
+            <div class="chat-messages" id="chatBoxLines">
+                <div class="msg-bubble msg-support">สวัสดีค่ะ ยินดีต้อนรับสู่ GT Support แจ้งสลิปหลักฐานการฝากทุน หรือพิมพ์ข้อความทิ้งไว้ได้เลยค่ะ</div>
+            </div>
+            <div class="chat-input-bar">
+                <label class="file-attach-btn" for="chatFileAttach">
+                    <i class="fa-solid fa-paperclip"></i>
+                    <input type="file" id="chatFileAttach" style="display:none" onchange="mockSendImageFile(this)">
+                </label>
+                <input type="text" class="form-control" id="chatTextInput" placeholder="พิมพ์ข้อความของคุณ...">
+                <button class="submit-btn" style="width:auto; margin:0; padding:10px 15px;" onclick="sendUserChatMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="withdrawModal">
+    <div class="modal-box">
+        <div class="modal-close" onclick="closeModal('withdrawModal')">&times;</div>
+        <div class="modal-title" data-i18n="withdrawAsset">ถอนเงินปันผลคงเหลือ</div>
+        
+        <div id="bankSetupSection" style="display:none;">
+            <p style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;" data-i18n="bindBankFirst">ตรวจพบการทำรายการครั้งแรก กรุณาผูกบัญชีผู้รับเงินปลายทางก่อนดำเนินการถอนเงิน</p>
+            <div class="form-group">
+                <label>ชื่อสถาบันธนาคาร / Bank Name</label>
+                <input type="text" class="form-control" id="bankName" placeholder="เช่น กสิกรไทย, ไทยพาณิชย์">
+            </div>
+            <div class="form-group">
+                <label>ชื่อบัญชี / Account Holder Name</label>
+                <input type="text" class="form-control" id="bankAccountName" placeholder="ระบุชื่อ-นามสกุล">
+            </div>
+            <div class="form-group">
+                <label>เลขที่บัญชี / Bank Account Number</label>
+                <input type="number" class="form-control" id="bankAccountNumber" placeholder="กรอกเลขบัญชีธนาคาร">
+            </div>
+            <button class="submit-btn" onclick="saveBankBindingInfo()">บันทึกข้อตกลงผูกบัญชี</button>
+        </div>
+
+        <div id="bankWithdrawSection" style="display:none;">
+            <div style="background-color:var(--bg-input); padding:10px; border-radius:8px; font-size:13px; margin-bottom:15px;">
+                <div style="color:var(--text-secondary);" data-i18n="linkedAccount">บัญชีผูกรับเงินปัจจุบัน:</div>
+                <div id="maskedBankAccountDisplay" style="font-weight:600; margin-top:4px;">xxxxxx8291</div>
+            </div>
+            <div class="form-group">
+                <label data-i18n="withdrawAmount">จำนวนเงินที่ต้องการถอน ($)</label>
+                <input type="number" class="form-control" id="withdrawAmountInput" placeholder="กรอกจำนวนเงิน">
+            </div>
+            <div id="withdrawPendingStatus" style="display:none; text-align:center; color:var(--color-gold); font-size:13px; font-weight:500; margin:10px 0;">
+                <i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="pending">รอดำเนินการอนุมัติโอนเงิน...</span>
+            </div>
+            <button class="submit-btn" id="submitWithdrawBtnBtn" onclick="requestWithdrawalExecution()">ส่งคำร้องขอถอนเงิน</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="langModal">
+    <div class="modal-box" style="max-width:280px;">
+        <div class="modal-close" onclick="closeModal('langModal')">&times;</div>
+        <div class="modal-title">Select Language</div>
+        <button class="submit-btn" style="background-color:var(--bg-input); color:white; margin-bottom:8px;" onclick="changeAppLang('TH')">ไทย (TH)</button>
+        <button class="submit-btn" style="background-color:var(--bg-input); color:white; margin-bottom:8px;" onclick="changeAppLang('EN')">English (EN)</button>
+        <button class="submit-btn" style="background-color:var(--bg-input); color:white;" onclick="changeAppLang('CN')">简体中文 (CN)</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="adminAuthModal">
+    <div class="modal-box" style="max-width:320px;">
+        <div class="modal-close" onclick="closeModal('adminAuthModal')">&times;</div>
+        <div class="modal-title">ความปลอดภัยระบบควบคุมหลังบ้าน</div>
+        <div class="form-group">
+            <label>รหัสผ่านแอดมินความปลอดภัยสูงสุด</label>
+            <input type="password" class="form-control" id="adminPasswordField" placeholder="ระบุรหัสผ่านเข้าควบคุม">
+        </div>
+        <button class="submit-btn" style="background-color:red; color:white;" onclick="verifyAdminAccessGate()">ตรวจสอบเพื่อเข้าควบคุม</button>
+    </div>
+</div>
+
+<div class="admin-dashboard" id="adminDashboardLayout">
+    <div class="admin-header">
+        <h3><i class="fa-solid fa-gears"></i> ระบบควบคุมหลังบ้านแอดมิน (ภาษาไทย)</h3>
+        <button class="action-btn btn-danger" style="padding:6px 12px; font-size:12px;" onclick="exitAdminPanelDashboard()">ปิดระบบหลังบ้าน</button>
+    </div>
+    <div class="admin-content">
+        <div class="admin-card">
+            <h4><i class="fa-solid fa-gamepad"></i> ล็อกคำนวณผลลัพธ์การเทรดของผู้เล่น (คุมแบบเบ็ดเสร็จ)</h4>
+            <p style="font-size:11px; color:#a0aec0; margin-bottom:10px;">ตั้งค่าบังคับล่วงหน้าสำหรับคำสั่งซื้อสัญญาเทรดรอบถัดไปของผู้เล่นทุกคนในแพลตฟอร์ม</p>
+            <div style="display:flex; gap:10px;">
+                <button class="action-btn" id="admOutcRandom" style="background-color:#4a5568" onclick="setAdminTradeOutcomeControl('random')">ปล่อยธรรมชาติ (สุ่ม)</button>
+                <button class="action-btn btn-success" id="admOutcWin" style="opacity:0.5" onclick="setAdminTradeOutcomeControl('win')">บังคับให้ผู้เล่น (ชนะ)</button>
+                <button class="action-btn btn-danger" id="admOutcLose" style="opacity:0.5" onclick="setAdminTradeOutcomeControl('lose')">บังคับให้ผู้เล่น (แพ้)</button>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <h4><i class="fa-solid fa-hand-holding-dollar"></i> อนุมัติรายการถอนเงินคงค้างในระบบ</h4>
+            <div id="adminWithdrawRequestBox" style="font-size:12px; margin-top:10px;">
+                <p style="color:#a0aec0">ไม่มีคำขอถอนเงินที่รอการอนุมัติในเวลานี้</p>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <h4><i class="fa-solid fa-comments"></i> ห้องแชทแอดมินบริการลูกค้าซัพพอร์ต (จำลองโต้ตอบ)</h4>
+            <div id="adminChatLogBox" style="background:#0f172a; max-height:140px; overflow-y:auto; padding:8px; border-radius:6px; font-size:12px; margin-top:8px; display:flex; flex-direction:column; gap:6px;"></div>
+            <div style="display:flex; gap:6px; margin-top:8px;">
+                <input type="text" class="form-control" id="adminResponseMsgInput" placeholder="พิมพ์ข้อความในนามเจ้าหน้าที่..." style="background-color:#0f172a">
+                <button class="action-btn btn-success" style="width:auto; font-size:12px;" onclick="executeAdminChatReply()">ส่งคำตอบ</button>
+            </div>
+        </div>
+
+        <div class="admin-card" style="overflow-x:auto;">
+            <h4><i class="fa-solid fa-database"></i> ฐานข้อมูลสถิติผู้เล่นระบบทั้งหมด (Database Real-time)</h4>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>UID</th>
+                        <th>รหัสผ่าน</th>
+                        <th>ทุนสุทธิ ($)</th>
+                        <th>เบอร์โทร/อีเมล</th>
+                        <th>ข้อมูลบัญชีธนาคารผู้เล่นปลายทาง</th>
+                        <th>ควบคุมยอด</th>
+                    </tr>
+                </thead>
+                <tbody id="adminUserDatabaseRowsContainer"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* Global Storage Database Objects Definition Mock Setup */
+    let usersDB = JSON.parse(localStorage.getItem('gt_users_db')) || {};
+    let currentUserSession = JSON.parse(localStorage.getItem('gt_current_user')) || null;
+    let withdrawalRequests = JSON.parse(localStorage.getItem('gt_withdraw_reqs')) || [];
+    let adminSettings = JSON.parse(localStorage.getItem('gt_admin_settings')) || { password: "Admin888", forceOutcome: "random" };
+    let chatMessagesLog = JSON.parse(localStorage.getItem('gt_chat_messages')) || [];
+
+    let currentLanguage = "TH";
+    let isBalanceMasked = false;
+    let activeSelectedPackage = null;
+    let logoClicksCounter = 0;
+    let logoClickTimeout;
+
+    // TradingView Charts instances variables
+    let chartInstance = null;
+    let candleSeriesInstance = null;
+
+    /* Packages specifications structured metadata configuration lists */
+    const tradePackages = [
+        { id: 1, timeLabel: "1 นาที", sec: 60, cost: 100, profit: 15 },
+        { id: 2, timeLabel: "2 นาที", sec: 120, cost: 3000, profit: 25 },
+        { id: 3, timeLabel: "3 นาที", sec: 180, cost: 6000, profit: 35 },
+        { id: 4, timeLabel: "4 นาที", sec: 240, cost: 12000, profit: 45 },
+        { id: 5, timeLabel: "5 นาที", sec: 300, cost: 30000, profit: 55 },
+        { id: 6, timeLabel: "6 นาที", sec: 360, cost: 60000, profit: 65 },
+        { id: 7, timeLabel: "VIP 10 นาที", sec: 600, cost: 100000, profit: 80 }
+    ];
+
+    /* Dynamic Multi-Language I18n Object Dictionary Translation Keypairs */
+    const dictionary = {
+        TH: {
+            news1: "ราคาทองคำพุ่งแตะระดับสูงสุดเป็นประวัติการณ์ ท่ามกลางวิกฤตเศรษฐกิจโลก",
+            news2: "ธนาคารกลางทั่วโลกแห่เข้าซื้อทองคำแท่งเพื่อกระจายความเสี่ยงเพิ่มขึ้นอย่างต่อเนื่อง",
+            marketNews: "คลังข่าวสารล่าสุด",
+            news3: "บทวิเคราะห์แนวโน้มราคาทองคำวันนี้: โอกาสผ่านทะลุต้านสำคัญ",
+            news4: "ดัชนีดอลลาร์อ่อนค่าลง ส่งผลบวกกระตุ้นตลาดซื้อขายทองคำในเอเชียพุ่งสูง",
+            news5: "Bitcoin Spot ETF ดึงดูดเม็ดเงินไหลเข้าสุทธิเพิ่มขึ้นทะลุเป้าหมายไตรมาสสอง",
+            news6: "เครือข่าย Solana วอลลุ่มการซื้อขาย DEX พุ่งสูงทำสถิติใหม่ในช่วงสัปดาห์นี้",
+            news7: "เฟดเล็งส่งสัญญาณปรับลดอัตราดอกเบี้ยนโยบาย นักวิเคราะห์ชี้ทองคำรับอานิสงส์เต็มๆ",
+            news8: "ตลาดคริปโตเผชิญแรงเทขายทำกำไรระยะสั้น คาดการณ์แนวรับสำคัญถัดไปอย่างใกล้ชิด",
+            buy: "รับซื้อ (Buy)", sell: "ขายออก (Sell)", balance: "ยอดเงินคงเหลือ",
+            deposit: "ฝากเงิน", withdraw: "ถอนเงิน", navHome: "หน้าหลัก", navTrade: "เทรด",
+            navMarket: "ราคาสินทรัพย์", navWallet: "กระเป๋าเงิน", customCapital: "จำนวนทุนจำลอง ($)",
+            tradingInProgress: "ระบบกำลังประมวลผลคำสั่งซื้อขาย...", pleaseWait: "กรุณาอย่าปิดหน้าจอนี้จนกว่าระบบจะสรุปผลสัมฤทธิ์สัญญาซื้อขายสำเร็จ",
+            customerSupport: "ฝ่ายบริการลูกค้าออนไลน์", withdrawAsset: "ถอนเงินปันผลคงเหลือ",
+            bindBankFirst: "ตรวจพบการทำรายการครั้งแรก กรุณาผูกบัญชีผู้รับเงินปลายทางก่อนดำเนินการถอนเงิน",
+            linkedAccount: "บัญชีผูกรับเงินปัจจุบัน:", withdrawAmount: "จำนวนเงินที่ต้องการถอน ($)",
+            pending: "รอดำเนินการอนุมัติโอนเงิน...", regSuccessTitle: "ลงทะเบียนสำเร็จ!"
+        },
+        EN: {
+            news1: "Gold prices hit record highs amid global macroeconomic instability crisis.",
+            news2: "Central banks worldwide accelerate bullion acquisition to hedge systemic risks.",
+            marketNews: "Live Market News Feed",
+            news3: "Intraday Gold Technical Analysis: Breakthrough Key Resistance Level Ahead.",
+            news4: "US Dollar Index weakens, sparking substantial upsurge momentum in Asian Gold markets.",
+            news5: "Bitcoin Spot ETFs attract massive net inflows, smashing Q2 institutional forecasts.",
+            news6: "Solana network DEX trading volume surges to a brand new record high this week.",
+            news7: "Fed hints at imminent interest rate cuts; macro analysts project long-term gold rally.",
+            news8: "Crypto market faces short-term profit-taking liquidations near psychological resistance.",
+            buy: "Buy", sell: "Sell", balance: "Available Balance",
+            deposit: "Deposit", withdraw: "Withdraw", navHome: "Home", navTrade: "Trade",
+            navMarket: "Markets", navWallet: "Wallet", customCapital: "Custom Investment Capital ($)",
+            tradingInProgress: "Executing asset options contract settlement...", pleaseWait: "Please retain this window opened until structural contract settlement clears completely.",
+            customerSupport: "Customer Support Live Terminal", withdrawAsset: "Execute Equity Withdrawal Request",
+            bindBankFirst: "First transaction detected. Please bind destination bank settlement criteria details first.",
+            linkedAccount: "Currently Bound Target Account:", withdrawAmount: "Withdrawal Amount Request ($)",
+            pending: "Pending authorization payout validation processing...", regSuccessTitle: "Registration Successful!"
+        },
+        CN: {
+            news1: "全球宏观经济动荡加剧，现货黄金交易价格创下历史新高纪录。",
+            news2: "全球央行加速增持黄金储备以对冲金融体系风险。",
+            marketNews: "实时 market 新闻资讯",
+            news3: "今日黄金盘面技术分析：价格有望突破关键上方阻力位。",
+            news4: "美元指数持续走弱，刺激亚洲黄金现货盘面全面飙升。",
+            news5: "比特币现货ETF吸引大量净流入，突破第二季度机构预期目标。",
+            news6: "Solana网络本周DEX交易量飙升，创下历史新高纪录。",
+            news7: "美联储暗示即将降息，宏观分析师预计黄金迎来长期利好牛市。",
+            news8: "加密货币市场面临短期获利回回吐盘整，投资者密切关注下方支撑位。",
+            buy: "买入 (Buy)", sell: "卖出 (Sell)", balance: "账户可用资产净值",
+            deposit: "充值充币", withdraw: "提现提币", navHome: "首页", navTrade: "交易",
+            navMarket: "行情", navWallet: "资产", customCapital: "自定义投资交易本金 ($)",
+            tradingInProgress: "订单正在撮合处理中，请稍后...", pleaseWait: "在交易智能合约结算完成前，请勿关闭或刷新此页面。",
+            customerSupport: "在线官方客服通道", withdrawAsset: "申请提取资产净值",
+            bindBankFirst: "首次提现，请先绑定结算银行账户卡号明细。",
+            linkedAccount: "当前已绑定的收款账户:", withdrawAmount: "申请提取结算金额 ($)",
+            pending: "提现申请已提交，等待系统后台审核清算...", regSuccessTitle: "账户注册成功!"
+        }
+    };
+
+    /* App Initiation Scripts Engine Loop Lifecycle Hooks */
+    window.addEventListener('DOMContentLoaded', () => {
+        initTradingViewChart();
+        refreshInterfaceDataDisplay();
+        startMarketPricesTickGenerator();
+        autoScrollCarouselEngine();
+        setAdminTradeOutcomeControl(adminSettings.forceOutcome);
+    });
+
+    /* Tab Switch Control Flow Routine */
+    function switchTab(tabId, element) {
+        if ((tabId === 'wallet' || tabId === 'trade' || tabId === 'market') && !currentUserSession) {
+            openAuthModal();
+            return;
+        }
+
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById(`tab-${tabId}`).classList.add('active');
+        if(element) element.classList.add('active');
+
+        // FIX: Re-calculate dimensions forcefully upon tab visibility transition
+        if (tabId === 'trade' && chartInstance) {
+            setTimeout(() => {
+                const parent = document.getElementById('chart-container');
+                chartInstance.resize(parent.clientWidth, 320);
+            }, 80);
+        }
+    }
+
+    /* TradingView Lightweight Candlestick Module Graph Rendering Factory */
+    function initTradingViewChart() {
+        const container = document.getElementById('chart-container');
+        
+        // FIX: Layout Configuration adapted perfectly for Lightweight Charts V4 structure
+        chartInstance = LightweightCharts.createChart(container, {
+            width: container.clientWidth || 450,
+            height: 320,
+            layout: { 
+                background: { type: 'solid', color: '#1e222d' }, 
+                textColor: '#d1d4dc' 
+            },
+            grid: { vertLines: { color: 'rgba(42, 46, 57, 0.4)' }, horzLines: { color: 'rgba(42, 46, 57, 0.4)' } },
+            crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+            priceScale: { borderColor: 'rgba(42, 46, 57, 0.8)' },
+            timeScale: { borderColor: 'rgba(42, 46, 57, 0.8)', timeVisible: true }
+        });
+
+        candleSeriesInstance = chartInstance.addCandlestickSeries({
+            upColor: '#26a69a', downColor: '#ef5350', borderVisible: false,
+            wickUpColor: '#26a69a', wickDownColor: '#ef5350'
+        });
+
+        // Seed initial history candle bars
+        let timeCount = Math.floor(Date.now() / 1000) - 150 * 60;
+        let mockDataPoints = [];
+        let basePrice = 2445.00;
+        for (let i = 0; i < 150; i++) {
+            let open = basePrice + (Math.random() - 0.5) * 4;
+            let close = open + (Math.random() - 0.5) * 4;
+            let high = Math.max(open, close) + Math.random() * 2;
+            let low = Math.min(open, close) - Math.random() * 2;
+            mockDataPoints.push({ time: timeCount, open, high, low, close });
+            timeCount += 60;
+            basePrice = close;
+        }
+        candleSeriesInstance.setData(mockDataPoints);
+    }
+
+    /* Live Data Streaming Prices Ticker Simulator Generator */
+    function startMarketPricesTickGenerator() {
+        setInterval(() => {
+            let nowUnixSec = Math.floor(Date.now() / 1000);
+            if(candleSeriesInstance) {
+                let randWalk = (Math.random() - 0.5) * 1.5;
+                let currentTickPrice = 2450.00 + randWalk;
+                
+                // Hot updates active UI elements across asset sets
+                document.getElementById('m-gold-price').innerText = `$${currentTickPrice.toFixed(2)}`;
+                document.getElementById('m-btc-price').innerText = `$${(67240 + (Math.random() - 0.5)*75).toFixed(2)}`;
+                document.getElementById('m-eth-price').innerText = `$${(3480 + (Math.random() - 0.5)*6).toFixed(2)}`;
+                document.getElementById('m-bnb-price').innerText = `$${(582 + (Math.random() - 0.5)*1.5).toFixed(2)}`;
+                document.getElementById('m-sol-price').innerText = `$${(145 + (Math.random() - 0.5)*1.2).toFixed(2)}`;
+                document.getElementById('m-xrp-price').innerText = `$${(0.5850 + (Math.random() - 0.5)*0.004).toFixed(4)}`;
+                document.getElementById('m-doge-price').innerText = `$${(0.1420 + (Math.random() - 0.5)*0.002).toFixed(4)}`;
+                
+                candleSeriesInstance.update({
+                    time: nowUnixSec - (nowUnixSec % 60), 
+                    open: 2450.00, high: 2452.10, low: 2448.30, close: currentTickPrice
+                });
+            }
+        }, 1000);
+    }
+
+    /* Auto Scroll News Banner Carousel Engine */
+    function autoScrollCarouselEngine() {
+        const track = document.getElementById('carouselTrack');
+        let index = 0;
+        setInterval(() => {
+            index = (index + 1) % 2;
+            if(track) track.style.transform = `translateX(-${index * 100}%)`;
+        }, 5000);
+    }
+
+    /* Modal Framework Controls Utility Methods */
+    function showModalOverlay(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    /* Authentication Splitting Form Fields Injection Mechanics Logic Router */
+    let currentAuthMode = 'login';
+    function openAuthModal() {
+        setAuthMode('login');
+        showModalOverlay('authModal');
+    }
+
+    function setAuthMode(mode) {
+        currentAuthMode = mode;
+        const container = document.getElementById('formFields');
+        const submitBtn = document.getElementById('authSubmitBtn');
+        const title = document.getElementById('authModalTitle');
+        
+        document.getElementById('tabBtnLogin').style.border = mode === 'login' ? '1px solid var(--color-gold)' : 'none';
+        document.getElementById('tabBtnRegister').style.border = mode === 'register' ? '1px solid var(--color-gold)' : 'none';
+
+        if(mode === 'login') {
+            title.innerText = "เข้าสู่ระบบแพลตฟอร์ม";
+            submitBtn.innerText = "เข้าสู่ระบบ (Sign In)";
+            container.innerHTML = `
+                <div class="form-group">
+                    <label>UID / เบอร์โทรศัพท์ / อีเมล</label>
+                    <input type="text" class="form-control" id="authIdentity" placeholder="กรอกข้อมูลประจำตัวระบุสิทธิ์">
+                </div>
+                <div class="form-group">
+                    <label>รหัสผ่านความปลอดภัย (6 หลักขึ้นไป)</label>
+                    <input type="password" class="form-control" id="authPassword" placeholder="ระบุรหัสผ่านของคุณ">
+                </div>`;
+        } else {
+            title.innerText = "สมัครสมาชิกใหม่";
+            submitBtn.innerText = "สร้างชื่อบัญชีและ UID";
+            container.innerHTML = `
+                <div class="form-group">
+                    <label>ชื่อผู้ใช้งาน / Username *</label>
+                    <input type="text" class="form-control" id="authRegName" placeholder="ระบุชื่อบัญชี">
+                </div>
+                <div class="form-group">
+                    <label>รหัสผ่านความปลอดภัย * (ไม่ต่ำกว่า 6 ตัวอักษร)</label>
+                    <input type="password" class="form-control" id="authRegPassword" placeholder="ตั้งรหัสผ่าน">
+                </div>
+                <div class="form-group">
+                    <label>เบอร์โทรศัพท์มือถือ (ไม่บังคับกรอก)</label>
+                    <input type="number" class="form-control" id="authRegPhone" placeholder="กรอกตัวเลขเบอร์โทรศัพท์">
+                </div>
+                <div class="form-group">
+                    <label>ที่อยู่อีเมลเมลแอดเดรส (ไม่บังคับกรอก)</label>
+                    <input type="email" class="form-control" id="authRegEmail" placeholder="เช่น user@example.com">
+                </div>`;
+        }
+    }
+
+    function handleAuthSubmit() {
+        if (currentAuthMode === 'login') {
+            let ident = document.getElementById('authIdentity').value.trim();
+            let pass = document.getElementById('authPassword').value;
+
+            if(!ident || !pass) return alert("กรุณากรอกข้อมูลให้ครบถ้วน");
+
+            let targetUser = null;
+            for(let uid in usersDB) {
+                let u = usersDB[uid];
+                if(uid === ident || u.phone === ident || u.email === ident) {
+                    if(u.password === pass) { targetUser = u; break; }
+                }
+            }
+
+            if(targetUser) {
+                currentUserSession = targetUser;
+                localStorage.setItem('gt_current_user', JSON.stringify(currentUserSession));
+                closeModal('authModal');
+                refreshInterfaceDataDisplay();
+                switchTab('wallet');
+            } else {
+                alert("ข้อมูลเข้าสู่ระบบไม่ถูกต้อง หรือไม่มีสิทธิ์เข้าถึงพอร์ตนี้");
+            }
+        } else {
+            let name = document.getElementById('authRegName').value.trim();
+            let pass = document.getElementById('authRegPassword').value;
+            let phone = document.getElementById('authRegPhone').value.trim();
+            let email = document.getElementById('authRegEmail').value.trim();
+
+            if(!name || pass.length < 6) {
+                alert("ลงทะเบียนไม่สำเร็จ! กรุณากรอกเงื่อนไขข้อมูลเครื่องหมายดอกจัน (*) ให้ถูกต้องสมบูรณ์และรหัสต้องยาว 6 ตัวขึ้นไป");
+                return;
+            }
+
+            let generatedUID = String(Math.floor(100000 + Math.random() * 900000));
+            let newAccountRecord = {
+                uid: generatedUID, username: name, password: pass,
+                phone: phone || null, email: email || null,
+                balance: 0.00, bankBound: null
+            };
+
+            usersDB[generatedUID] = newAccountRecord;
+            localStorage.setItem('gt_users_db', JSON.stringify(usersDB));
+            
+            currentUserSession = newAccountRecord;
+            localStorage.setItem('gt_current_user', JSON.stringify(currentUserSession));
+
+            closeModal('authModal');
+            document.getElementById('appShell').classList.add('blur-bg');
+            document.getElementById('regSuccessUIDText').innerText = `UID ของคุณคือ: ${generatedUID} \n กรุณาจดจำบันทึกภาพหน้าจอไว้ใช้สิทธิ์ล็อกอินเข้าพอร์ตในอนาคต`;
+            showModalOverlay('regSuccessModal');
+            refreshInterfaceDataDisplay();
+        }
+    }
+
+    function closeRegSuccessModal() {
+        closeModal('regSuccessModal');
+        document.getElementById('appShell').classList.remove('blur-bg');
+        switchTab('wallet');
+    }
+
+    /* Core Interface Reactive Structural Binding Refresher Utility */
+    function refreshInterfaceDataDisplay() {
+        if(currentUserSession) {
+            let freshRecord = usersDB[currentUserSession.uid];
+            if(freshRecord) currentUserSession = freshRecord;
+
+            document.getElementById('displayUID').innerText = currentUserSession.uid;
+            updateBalanceTickerLabelView();
+        } else {
+            document.getElementById('displayUID').innerText = "------";
+            document.getElementById('displayBalance').innerText = "$0.00";
+        }
+        
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            let key = el.getAttribute('data-i18n');
+            if(dictionary[currentLanguage] && dictionary[currentLanguage][key]) {
+                el.innerText = dictionary[currentLanguage][key];
+            }
+        });
+    }
+
+    function updateBalanceTickerLabelView() {
+        if(!currentUserSession) return;
+        if(isBalanceMasked) {
+            document.getElementById('displayBalance').innerText = "********";
+        } else {
+            document.getElementById('displayBalance').innerText = `$${currentUserSession.balance.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+        }
+    }
+
+    function toggleBalanceVisibility() {
+        isBalanceMasked = !isBalanceMasked;
+        let eye = document.getElementById('toggleBalanceEye');
+        eye.className = isBalanceMasked ? "fa-regular fa-eye-slash" : "fa-regular fa-eye";
+        updateBalanceTickerLabelView();
+    }
+
+    function copyUID() {
+        if(!currentUserSession) return;
+        navigator.clipboard.writeText(currentUserSession.uid);
+        alert("คัดลอก UID ลงคลิปบอร์ดแล้ว: " + currentUserSession.uid);
+    }
+
+    /* Options Packages Logic Controls Implementation */
+    let globalSelectedTradeSideType = 'buy';
+    function openOrderModal(side) {
+        globalSelectedTradeSideType = side;
+        const modalTitle = document.getElementById('orderModalTitle');
+        const confirmBtn = document.getElementById('confirmOrderBtn');
+        
+        if(side === 'buy') {
+            modalTitle.innerText = currentLanguage==='TH'?"ส่งสัญญารับซื้อ (BUY OPTIONS)":"EXECUTE BUY EXCH OPTION";
+            confirmBtn.className = "submit-btn btn-buy";
+        } else {
+            modalTitle.innerText = currentLanguage==='TH'?"ส่งสัญญาขายออก (SELL OPTIONS)":"EXECUTE SELL EXCH OPTION";
+            confirmBtn.className = "submit-btn btn-sell";
+        }
+
+        const grid = document.getElementById('packageGrid');
+        grid.innerHTML = "";
+        tradePackages.forEach(p => {
+            let div = document.createElement('div');
+            div.className = "pkg-item";
+            div.id = `pkg-item-card-${p.id}`;
+            div.onclick = () => selectTradePackageTier(p);
+            div.innerHTML = `
+                <div class="pkg-time">${p.timeLabel}</div>
+                <div class="pkg-cost">เริ่มต้นทุน $${p.cost.toLocaleString()}</div>
+                <div class="pkg-profit">กำไร +${p.profit}%</div>`;
+            grid.appendChild(div);
+        });
+
+        selectTradePackageTier(tradePackages[0]);
+        showModalOverlay('orderModal');
+    }
+
+    function selectTradePackageTier(pkg) {
+        activeSelectedPackage = pkg;
+        document.querySelectorAll('.pkg-item').forEach(el => el.classList.remove('selected'));
+        const activeCard = document.getElementById(`pkg-item-card-${pkg.id}`);
+        if(activeCard) activeCard.classList.add('selected');
+        document.getElementById('customAmountInput').value = pkg.cost;
+    }
+
+    /* Order Execution Engine Sequence */
+    function executeTradeOrder() {
+        if(!currentUserSession) return;
+        let inputCapital = parseFloat(document.getElementById('customAmountInput').value);
+        
+        if(isNaN(inputCapital) || inputCapital <= 0) {
+            alert("กรุณากรอกจำนวนเงินทุนที่ใช้จับคู่สัญญามูลค่าที่ถูกต้อง");
+            return;
+        }
+
+        let userAcc = usersDB[currentUserSession.uid];
+        if(userAcc.balance < inputCapital) {
+            alert("ยอดเงินคงเหลือในพอร์ตของคุณไม่เพียงพอสำหรับการซื้อแพ็กเกจนี้ กรุณาติดต่อฝ่ายบริการลูกค้าเพื่อฝากทุนเพิ่ม");
+            return;
+        }
+
+        closeModal('orderModal');
+        showModalOverlay('countdownModal');
+
+        let remSec = 5; 
+        const timerLabel = document.getElementById('countdownTimerTimer');
+        timerLabel.innerText = remSec;
+
+        let intervalHook = setInterval(() => {
+            remSec--;
+            timerLabel.innerText = remSec;
+            if(remSec <= 0) {
+                clearInterval(intervalHook);
+                resolveTradeSettlementAssessment(inputCapital, activeSelectedPackage.profit);
+            }
+        }, 1000);
+    }
+
+    function resolveTradeSettlementAssessment(capital, profitPercent) {
+        closeModal('countdownModal');
+        let userAcc = usersDB[currentUserSession.uid];
+        
+        let isUserWin = true;
+        if(adminSettings.forceOutcome === 'win') {
+            isUserWin = true;
+        } else if(adminSettings.forceOutcome === 'lose') {
+            isUserWin = false;
+        } else {
+            isUserWin = Math.random() >= 0.45;
+        }
+
+        const resIcon = document.getElementById('resultIcon');
+        const resTitle = document.getElementById('resultTitle');
+        const resDesc = document.getElementById('resultDesc');
+
+        if(isUserWin) {
+            let NetProfitCalculated = capital * (profitPercent / 100);
+            userAcc.balance += NetProfitCalculated;
+            
+            resIcon.innerText = "🏆";
+            resTitle.innerText = `+ $${NetProfitCalculated.toFixed(2)}`;
+            resTitle.style.color = "var(--color-buy)";
+            resDesc.innerText = "การส่งสัญญาณจับคู่ทางราคาสำเร็จ สัญญาของท่านสิ้นสุดลงด้วยสถานะกำไรสุทธิโอนเข้าพอร์ตสำเร็จ";
+        } else {
+            userAcc.balance -= capital;
+            
+            resIcon.innerText = "📉";
+            resTitle.innerText = `- $${capital.toFixed(2)}`;
+            resTitle.style.color = "var(--color-sell)";
+            resDesc.innerText = "ราคาสินทรัพย์ขยับตัวสวนทางกับทิศทางสัญญาซื้อขาย สิ้นสุดสัญญาจำลองผลขาดทุนจากรอบเวลาหลักทรัพย์";
+        }
+
+        localStorage.setItem('gt_users_db', JSON.stringify(usersDB));
+        refreshInterfaceDataDisplay();
+        showModalOverlay('resultModal');
+    }
+
+    /* Live Customer Support Chat Simulated Engine */
+    function openDepositModal() {
+        showModalOverlay('supportModal');
+        renderChatMessagesFromLog();
+    }
+
+    function renderChatMessagesFromLog() {
+        if(!currentUserSession) return;
+        const box = document.getElementById('chatBoxLines');
+        box.innerHTML = `<div class="msg-bubble msg-support">สวัสดีค่ะ ยินดีต้อนรับสู่ GT Support แจ้งสลิปหลักฐานการฝากทุน หรือพิมพ์ข้อความทิ้งไว้ได้เลยค่ะ</div>`;
+        
+        let filtered = chatMessagesLog.filter(m => m.uid === currentUserSession.uid);
+        filtered.forEach(m => {
+            let div = document.createElement('div');
+            div.className = `msg-bubble ${m.sender === 'user' ? 'msg-user' : 'msg-support'}`;
+            if(m.type === 'text') {
+                div.innerText = m.content;
+            } else {
+                div.innerHTML = `<i class="fa-solid fa-file-image"></i> [แนบรูปภาพรูปสลิปหลักฐานโอนเงิน]`;
+            }
+            box.appendChild(div);
+        });
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function sendUserChatMessage() {
+        let text = document.getElementById('chatTextInput').value.trim();
+        if(!text) return;
+
+        let entry = { uid: currentUserSession.uid, sender: "user", type: "text", content: text, timestamp: Date.now() };
+        chatMessagesLog.push(entry);
+        localStorage.setItem('gt_chat_messages', JSON.stringify(chatMessagesLog));
+        
+        document.getElementById('chatTextInput').value = "";
+        renderChatMessagesFromLog();
+    }
+
+    function mockSendImageFile(input) {
+        if(input.files && input.files[0]) {
+            let entry = { uid: currentUserSession.uid, sender: "user", type: "image", content: "[ATTACHED_SLIP_IMAGE_STREAM]", timestamp: Date.now() };
+            chatMessagesLog.push(entry);
+            localStorage.setItem('gt_chat_messages', JSON.stringify(chatMessagesLog));
+            renderChatMessagesFromLog();
+            alert("ส่งรูปภาพหลักฐานสลิปจำลองเรียบร้อยแล้ว แอดมินหลังบ้านสามารถตรวจสอบและทำรายการอนุมัติปรับยอดเงินในระบบให้ท่านลำดับถัดไปค่ะ");
+        }
+    }
+
+    /* Banking Binding Mechanics & Withdrawal Management Request */
+    function openWithdrawModal() {
+        if(!currentUserSession) return;
+        let userAcc = usersDB[currentUserSession.uid];
+
+        if(!userAcc.bankBound) {
+            document.getElementById('bankSetupSection').style.display = "block";
+            document.getElementById('bankWithdrawSection').style.display = "none";
+        } else {
+            document.getElementById('bankSetupSection').style.display = "none";
+            document.getElementById('bankWithdrawSection').style.display = "block";
+            
+            let accStr = String(userAcc.bankBound.accNumber);
+            let endingDigits = accStr.substring(accStr.length - 4);
+            document.getElementById('maskedBankAccountDisplay').innerText = `${userAcc.bankBound.bankName} - ชื่อบัญชี: ${userAcc.bankBound.accName} (xxxxxx${endingDigits})`;
+            
+            let hasPending = withdrawalRequests.some(r => r.uid === currentUserSession.uid && r.status === 'pending');
+            document.getElementById('withdrawPendingStatus').style.display = hasPending ? "block" : "none";
+            document.getElementById('submitWithdrawBtnBtn').disabled = hasPending;
+        }
+        showModalOverlay('withdrawModal');
+    }
+
+    function saveBankBindingInfo() {
+        let bName = document.getElementById('bankName').value.trim();
+        let aName = document.getElementById('bankAccountName').value.trim();
+        let aNum = document.getElementById('bankAccountNumber').value.trim();
+
+        if(!bName || !aName || !aNum) {
+            alert("กรุณากรอกข้อมูลทางการเงินและเลขบัญชีให้ครบถ้วนถูกต้องเพื่อความปลอดภัยสูงสุด");
+            return;
+        }
+
+        let userAcc = usersDB[currentUserSession.uid];
+        userAcc.bankBound = { bankName: bName, accName: aName, accNumber: aNum };
+        
+        localStorage.setItem('gt_users_db', JSON.stringify(usersDB));
+        openWithdrawModal(); 
+    }
+
+    function requestWithdrawalExecution() {
+        let amt = parseFloat(document.getElementById('withdrawAmountInput').value);
+        let userAcc = usersDB[currentUserSession.uid];
+
+        if(isNaN(amt) || amt <= 0) return alert("โปรดกรอกตัวเลขจำนวนยอดเงินถอนที่สมบูรณ์");
+        if(userAcc.balance < amt) return alert("ยอดถอนเงินปันผลระบุเกินมูลค่ารวมที่มีอยู่จริงในพอร์ตคงเหลือระบบปัจจุบัน");
+
+        let reqEntry = {
+            id: "WREQ" + Date.now(),
+            uid: currentUserSession.uid,
+            amount: amt,
+            status: "pending",
+            timestamp: Date.now()
+        };
+
+        withdrawalRequests.push(reqEntry);
+        localStorage.setItem('gt_withdraw_reqs', JSON.stringify(withdrawalRequests));
+        
+        document.getElementById('withdrawAmountInput').value = "";
+        alert("ส่งคำร้องขอถอนเงินปันผลเรียบร้อยแล้ว สถานะรายการคือ: รอดำเนินการ...");
+        openWithdrawModal();
+    }
+
+    /* Language Changer Module Functionality Router Mapping Matrices */
+    function toggleLangMenu() { showModalOverlay('langModal'); }
+    function changeAppLang(langCode) {
+        currentLanguage = langCode;
+        document.getElementById('currentLangLabel').innerText = langCode;
+        closeModal('langModal');
+        refreshInterfaceDataDisplay();
+    }
+
+    /* ================= EASTER EGG ACCESS POINT ROUTING PIPELINE CONTROLS ENGINE ================= */
+    function handleLogoClick() {
+        logoClicksCounter++;
+        clearTimeout(logoClickTimeout);
+        
+        if (logoClicksCounter >= 3) {
+            logoClicksCounter = 0;
+            if(localStorage.getItem('gt_admin_authenticated') === "true") {
+                launchAdminDashboardOverlay();
+            } else {
+                showModalOverlay('adminAuthModal');
+            }
+        } else {
+            logoClickTimeout = setTimeout(() => { logoClicksCounter = 0; }, 1000);
+        }
+    }
+
+    function verifyAdminAccessGate() {
+        let inputPass = document.getElementById('adminPasswordField').value;
+        if(inputPass === adminSettings.password) {
+            localStorage.setItem('gt_admin_authenticated', "true");
+            closeModal('adminAuthModal');
+            document.getElementById('adminPasswordField').value = "";
+            launchAdminDashboardOverlay();
+        } else {
+            alert("รหัสผ่านไม่ถูกต้องระบบตรวจปฏิเสธความสิทธิ์ควบคุมสูงสุดเข้าสู่ระบบหลังบ้าน");
+        }
+    }
+
+    /* Admin Control Panel Layout Engine */
+    function launchAdminDashboardOverlay() {
+        document.getElementById('adminDashboardLayout').style.display = "flex";
+        renderAdminUserDatabaseRows();
+        renderAdminWithdrawalRequestsGrid();
+        renderAdminChatMessagesTerminalLogs();
+    }
+
+    function exitAdminPanelDashboard() {
+        document.getElementById('adminDashboardLayout').style.display = "none";
+    }
+
+    function setAdminTradeOutcomeControl(mode) {
+        adminSettings.forceOutcome = mode;
+        localStorage.setItem('gt_admin_settings', JSON.stringify(adminSettings));
+        
+        document.getElementById('admOutcRandom').style.border = mode==='random'?"2px solid var(--color-gold)":"none";
+        document.getElementById('admOutcWin').style.opacity = mode==='win'?"1.0":"0.5";
+        document.getElementById('admOutcLose').style.opacity = mode==='lose'?"1.0":"0.5";
+    }
+
+    function renderAdminUserDatabaseRows() {
+        const container = document.getElementById('adminUserDatabaseRowsContainer');
+        container.innerHTML = "";
+
+        for(let uid in usersDB) {
+            let u = usersDB[uid];
+            let bankInfoText = u.bankBound ? `${u.bankBound.bankName} <br> ${u.bankBound.accName} <br> (${u.bankBound.accNumber})` : "<span style='color:#a0aec0'>ยังไม่ได้ผูกบัญชี</span>";
+            let contactInfo = `โทร: ${u.phone || '-'}<br>อีเมล: ${u.email || '-'}`;
+            
+            let tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${u.uid}</strong><br><small>${u.username}</small></td>
+                <td><input type="text" value="${u.password}" style="width:70px; background:#131722; color:white; border:1px solid #4a5568;" onchange="updateUserPasswordDirectly('${u.uid}', this.value)"></td>
+                <td style="color:var(--color-gold); font-weight:bold;">$${u.balance.toFixed(2)}</td>
+                <td><small>${contactInfo}</small></td>
+                <td><small>${bankInfoText}</small></td>
+                <td>
+                    <button class="action-btn btn-success" style="padding:2px 6px; font-size:10px; margin-bottom:4px; display:block; width:100%;" onclick="adjustUserFundBalancePrompt('${u.uid}', 'add')">เติมเงิน</button>
+                    <button class="action-btn btn-danger" style="padding:2px 6px; font-size:10px; display:block; width:100%;" onclick="adjustUserFundBalancePrompt('${u.uid}', 'sub')">ตัดยอดออก</button>
+                </td>`;
+            container.appendChild(tr);
+        }
+    }
+
+    function updateUserPasswordDirectly(uid, newPass) {
+        if(newPass.length < 6) return alert("ความยาวรหัสผ่านความปลอดภัยต้องกำหนดตัวอักษร 6 ตัวขึ้นไป");
+        usersDB[uid].password = newPass;
+        localStorage.setItem('gt_users_db', JSON.stringify(usersDB));
+        alert("อัปเดตรหัสผ่านใหม่ของยูสเซอร์ในระบบเสร็จสิ้น");
+    }
+
+    function adjustUserFundBalancePrompt(uid, op) {
+        let val = parseFloat(prompt(op === 'add' ? "ระบุจำนวนยอดเงินทุนจำลองที่ต้องการเติมเพิ่มเข้าสู่พอร์ตบัญชีผู้เล่น ($):" : "ระบุจำนวนยอดที่ต้องการริบตัดลดมูลค่าออกจากพอร์ตบัญชีผู้เล่น ($):"));
+        if(isNaN(val) || val <= 0) return;
+
+        if(op === 'add') {
+            usersDB[uid].balance += val;
+        } else {
+            usersDB[uid].balance = Math.max(0, usersDB[uid].balance - val);
+        }
+
+        localStorage.setItem('gt_users_db', JSON.stringify(usersDB));
+        renderAdminUserDatabaseRows();
+        refreshInterfaceDataDisplay();
+    }
+
+    function renderAdminWithdrawalRequestsGrid() {
+        const box = document.getElementById('adminWithdrawRequestBox');
+        let pendingList = withdrawalRequests.filter(r => r.status === 'pending');
+        
+        if(pendingList.length === 0) {
+            box.innerHTML = `<p style="color:#a0aec0">ไม่มีรายการคำร้องขอถอนเงินที่ค้างอนุมัติในเวลานี้</p>`;
+            return;
+        }
+
+        box.innerHTML = "";
+        pendingList.forEach(r => {
+            let u = usersDB[r.uid] || { username: "Unknown" };
+            let b = u.bankBound || { bankName: "-", accName: "-", accNumber: "-" };
+            
+            let div = document.createElement('div');
+            div.style.cssText = "background:#0f172a; padding:10px; border-radius:6px; margin-bottom:8px; border-left:4px solid var(--color-gold);";
+            div.innerHTML = `
+                <div><strong>ผู้แจ้งถอน:</strong> UID: ${r.uid} (${u.username})</div>
+                <div style="color:var(--color-gold); font-weight:bold; font-size:14px; margin:4px 0;">ยอดคำขอถอน: $${r.amount.toLocaleString()}</div>
+                <div style="font-size:11px; color:#cbd5e1; background:#1e293b; padding:4px; border-radius:4px;">
+                    ธนาคารผู้รับเงินปลายทาง: ${b.bankName} / ชื่อบัญชี: ${b.accName} / เลขบัญชี: ${b.accNumber}
+                </div>
+                <div style="display:flex; gap:10px; margin-top:8px;">
+                    <button class="action-btn btn-success" style="padding:4px 8px; font-size:11px;" onclick="approveWithdrawalTicket('${r.id}')">ยืนยันอนุมัติโอนเงิน</button>
+                    <button class="action-btn btn-danger" style="padding:4px 8px; font-size:11px;" onclick="rejectWithdrawalTicket('${r.id}')">ปฏิเสธรายการ</button>
+                </div>`;
+            box.appendChild(div);
+        });
+    }
+
+    function approveWithdrawalTicket(requestId) {
+        let idx = withdrawalRequests.findIndex(r => r.id === requestId);
+        if(idx === -1) return;
+        
+        let req = withdrawalRequests[idx];
+        let userAcc = usersDB[req.uid];
+
+        if(userAcc.balance < req.amount) {
+            alert("ไม่สามารถอนุมัติได้เนื่องจากปัจจุบันยอดคงเหลือของผู้เล่นเหลือน้อยกว่าจำนวนคำขอกรุณากดปฏิเสธรายการ");
+            return;
+        }
+
+        userAcc.balance -= req.amount;
+        withdrawalRequests.splice(idx, 1); 
+        
+        localStorage.setItem('gt_users_db', JSON.stringify(usersDB));
+        localStorage.setItem('gt_withdraw_reqs', JSON.stringify(withdrawalRequests));
+        
+        alert("ระบบอนุมัติการถอนเงินสำเร็จ ยอดเงินในพอร์ตผู้เล่นหักลดโดยอัตโนมัติแล้ว");
+        renderAdminWithdrawalRequestsGrid();
+        renderAdminUserDatabaseRows();
+        refreshInterfaceDataDisplay();
+    }
+
+    function rejectWithdrawalTicket(requestId) {
+        let idx = withdrawalRequests.findIndex(r => r.id === requestId);
+        if(idx !== -1) {
+            withdrawalRequests.splice(idx, 1);
+            localStorage.setItem('gt_withdraw_reqs', JSON.stringify(withdrawalRequests));
+            alert("ปฏิเสธคำขอถอนเงินและยกเลิกตั๋วรายการนี้ออกจากคิวแอดมินแล้ว");
+            renderAdminWithdrawalRequestsGrid();
+        }
+    }
+
+    function renderAdminChatMessagesTerminalLogs() {
+        const box = document.getElementById('adminChatLogBox');
+        box.innerHTML = "";
+        
+        if(chatMessagesLog.length === 0) {
+            box.innerHTML = `<span style="color:#a0aec0">ไม่มีประวัติข้อความแชทคุยของระบบในขณะนี้</span>`;
+            return;
+        }
+
+        chatMessagesLog.forEach(m => {
+            let div = document.createElement('div');
+            div.innerHTML = `<span style="color:var(--color-gold)">[UID: ${m.uid}]</span> <strong>${m.sender==='user'?'ผู้เล่น':'แอดมิน'}:</strong> ${m.type==='text'?m.content:'[แนบรูปภาพรูปสลิป]'}`;
+            box.appendChild(div);
+        });
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function executeAdminChatReply() {
+        let text = document.getElementById('adminResponseMsgInput').value.trim();
+        if(!text || !currentUserSession) return alert("กรุณาเลือกหรือให้แน่ใจว่าระบบมีฐานบันทึกผู้เล่นในการตอบกลับส่งพิกัด");
+
+        let entry = { uid: currentUserSession.uid, sender: "support", type: "text", content: text, timestamp: Date.now() };
+        chatMessagesLog.push(entry);
+        localStorage.setItem('gt_chat_messages', JSON.stringify(chatMessagesLog));
+        
+        document.getElementById('adminResponseMsgInput').value = "";
+        renderAdminChatMessagesTerminalLogs();
+        renderChatMessagesFromLog();
+    }
+</script>
+</body>
+</html>
+
+```
